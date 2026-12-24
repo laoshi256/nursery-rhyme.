@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Rainseed Studio · 创作编辑器</title>
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <div class="editor-app" id="editorApp">
+    <header class="topbar">
+      <div class="brand" aria-label="Rainseed Studio 创作编辑器">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5C10.6 8.2 7.2 12.8 7.2 18.1a8.8 8.8 0 0 0 17.6 0C24.8 12.8 21.4 8.2 16 3.5Z" fill="currentColor"/>
+            <path d="M16 11.2v13.3m0-7.2c-3.2-.2-5-1.8-5.8-4.4M16 19c2.8-.2 4.6-1.6 5.6-4" stroke="#f5e7ca" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Rainseed <i>Studio</i></strong>
+          <span>创作编辑器 · STORY ATELIER</span>
+        </span>
+      </div>
+
+      <div class="topbar-story">
+        <span class="topbar-eyebrow">正在编辑</span>
+        <div class="topbar-title-row">
+          <strong id="storyCrumb">雨停以前</strong>
+          <span class="save-pill" id="savePill" data-state="saved">
+            <span class="save-dot" aria-hidden="true"></span>
+            <span id="saveStatus">已载入 story.js</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="top-actions" role="toolbar" aria-label="故事工具">
+        <button class="btn btn-ghost" id="btnSave" type="button" title="保存草稿 (Ctrl+S)" aria-label="保存草稿">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h11.5L19.5 7.5V20H5V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 4.5v5h7v-5M8 20v-6h8v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="btn-label">保存草稿</span>
+        </button>
+        <button class="btn btn-ghost" id="btnImport" type="button" title="导入 story.js" aria-label="导入 story.js">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5V4.5m0 0L7.7 8.8M12 4.5l4.3 4.3M4.5 15.5v4h15v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-label">导入 story.js</span>
+        </button>
+        <button class="btn btn-soft" id="btnExport" type="button" title="导出 story.js" aria-label="导出 story.js">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5v11.2m0 0 4.3-4.3M12 15.7 7.7 11.4M4.5 19.5h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-label">导出 story.js</span>
+        </button>
+        <button class="btn btn-amber" id="btnPreview" type="button" title="从当前节点预览/试玩" aria-label="从当前节点预览/试玩">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.4a1 1 0 0 1 1.52-.85l10 6.6a1 1 0 0 1 0 1.7l-10 6.6A1 1 0 0 1 8 18.6V5.4Z"/></svg>
+          <span class="btn-label">从当前节点预览/试玩</span>
+        </button>
+        <div class="asset-tool" role="group" aria-label="本地素材导入与清单">
+          <button class="btn btn-outline btn-assets" id="btnAssets" type="button" title="导入本地素材：直接打开系统文件选择框（图片 / 视频 / 音频）" aria-label="本地素材登记/导入">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5a2 2 0 0 1 2-2h4.2l2 2h6.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10.5v5M9.5 13h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="btn-label">本地素材登记/导入</span>
+          </button>
+          <button class="asset-tool-more" id="btnAssetMenu" type="button" title="打开素材清单与缓存" aria-label="打开素材清单与缓存">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="1.7" fill="currentColor"/><circle cx="15" cy="12" r="1.7" fill="currentColor"/><circle cx="8" cy="17" r="1.7" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <button class="btn btn-zip" id="btnExportZip" type="button" title="导出可玩包.zip（纯前端打包）" aria-label="导出可玩包.zip">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="4" width="15" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M10.2 4v3M13.8 7v3M10.2 10v3M13.8 13v3M10.2 16v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8.5 20h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="btn-label">导出可玩包.zip</span>
+        </button>
+        <button class="btn btn-outline" id="btnPackage" type="button" title="导出可玩包说明" aria-label="导出可玩包说明">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 4.4v9.2L12 21l-8-4.4V7.4L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m4.2 7.5 7.8 4.4 7.8-4.4M12 11.9V21M8.1 5.2l8 4.4" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span class="btn-label">导出可玩包说明</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="left-panel" aria-label="节点工坊">
+        <div class="left-scroll">
+          <p class="eyebrow">NODE WORKSHOP</p>
+          <h1>把故事，<br><em>摆成看得见的形状。</em></h1>
+          <p class="left-lead">点选一种节点，它会在当前视野里落下。拖动卡片右侧的小圆点，把它连向下一幕。</p>
+          <div class="palette" id="palette"></div>
+          <section class="left-card" aria-label="故事统计">
+            <div class="left-card-kicker">故事一瞥</div>
+            <div class="stat-grid" id="statGrid"></div>
+            <div class="left-validation" id="leftValidation"></div>
+          </section>
+        </div>
+        <div class="left-foot">
+          <span class="left-foot-line"></span>
+          滚轮缩放 · 拖动空白平移 · 点击连线可删除
+        </div>
+      </aside>
+
+      <main class="canvas-panel" aria-label="剧情画布">
+        <div class="canvas-viewport" id="viewport" tabindex="0" aria-label="可视化剧情节点画布">
+          <div class="world" id="world">
+            <svg class="edges-svg" id="edgesSvg" width="30000" height="20000" aria-hidden="true">
+              <defs id="edgeDefs"></defs>
+              <g id="edgesLayer"></g>
+              <path id="tempEdge" class="edge-temp" d=""></path>
+            </svg>
+            <div class="nodes-layer" id="nodesLayer"></div>
+          </div>
+
+          <div class="canvas-topbar">
+            <div class="add-wrap" id="addWrap">
+              <button class="canvas-add" id="btnAddMenu" type="button" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>添加节点</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 9.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="add-menu" id="addMenu" hidden></div>
+            </div>
+            <div class="canvas-caption" id="canvasCaption">自由画布</div>
+          </div>
+
+          <div class="zoom-dock" role="group" aria-label="画布缩放与定位">
+            <button id="btnZoomOut" type="button" title="缩小" aria-label="缩小">−</button>
+            <button id="zoomReadout" type="button" title="恢复 100% 缩放" aria-label="恢复百分之百缩放">100%</button>
+            <button id="btnZoomIn" type="button" title="放大" aria-label="放大">＋</button>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <button id="btnFit" class="dock-text" type="button" title="让所有节点刚好入画">适应画布</button>
+            <button id="btnFocus" type="button" title="聚焦选中节点" aria-label="聚焦选中节点">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.3" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+
+          <div class="canvas-hint">
+            <span class="hint-mouse" aria-hidden="true"></span>
+            拖动空白平移 · 滚轮缩放 · 拖圆点连线
+          </div>
+
+          <div class="empty-canvas" id="emptyCanvas" hidden>
+            <div class="empty-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><path d="M32 9C22 18 15 25 15 36a17 17 0 0 0 34 0c0-11-7-18-17-27Z" stroke="currentColor" stroke-width="1.8"/><path d="M32 25v25m0-13c-6.5-.5-10.2-3.8-11.7-8.7M32 38c5.8-.4 9.5-3.3 11.5-8.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <strong>这张画布还空着</strong>
+            <span>从左侧或「添加节点」放下一枚种子，故事就有了起点。</span>
+            <button class="btn btn-amber" id="btnEmptyAdd" type="button">放下一枚节点</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="inspector" id="inspector" aria-label="属性面板">
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+      <div class="inspector-scrim" id="inspectorScrim" hidden></div>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept=".js,text/javascript,application/javascript" hidden>
+  <input type="file" id="quickAssetInput" accept="image/*,video/*,audio/*,.svg,.png,.jpg,.jpeg,.webp,.avif,.webm,.mp4,.ogv,.mov,.wav,.mp3,.ogg,.m4a,.aac,.flac" hidden>
+
+  <div class="modal-backdrop" id="packageModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="packageTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="关闭">×</button>
+      <div class="modal-stamp" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <rect x="9" y="17" width="46" height="33" rx="4" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m10 20 22 16 22-16M32 36v14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M46 10c-5 4-8 7-8 12a8 8 0 0 0 16 0c0-5-3-8-8-12Z" fill="#e8b66c"/>
+        </svg>
+      </div>
+      <p class="eyebrow modal-eyebrow">SHARE PACKAGE · 可玩包</p>
+      <h2 id="packageTitle">把故事装进一只信封</h2>
+      <p class="modal-lead">点击顶部「导出可玩包.zip」，浏览器会直接生成干净压缩包：自动写入 story.js、manifest.js、玩家端 index.html，并打包 IndexedDB 中缓存的素材。zip 里没有编辑器、节点图或草稿。</p>
+
+      <ol class="package-steps">
+        <li>
+          <span><strong>点击「导出可玩包.zip」</strong>不用 npm 或服务器：内置的轻量 ZIP 写入器会把当前草稿与缓存素材打成 <code>RainseedStudio-playable.zip</code>，并自动生成 <code>story.js</code>、<code>manifest.js</code> 和玩家端运行文件。</span>
+        </li>
+        <li>
+          <span><strong>查看「打包清单.txt」</strong>如果有映射指向的素材还没存入 IndexedDB，zip 会附带 <code>打包清单.txt</code>，逐条列出它们在 zip 中应处的相对路径。按清单补齐后再打开 <code>index.html</code> 即可。</span>
+        </li>
+        <li>
+          <span><strong>把压缩包发给朋友</strong>对方解压后双击 <code>index.html</code> 就能玩。包里没有 <code>editor.html</code>、节点图、草稿或测试提示；素材按 <code>replaceables/...</code> 相对路径存放。</span>
+        </li>
+      </ol>
+
+      <div class="package-includes">
+        <div class="package-col">
+          <span class="package-col-title">装进信封</span>
+          <div class="file-chips">
+            <span class="file-chip">index.html</span>
+            <span class="file-chip">story.js</span>
+            <span class="file-chip">manifest.js</span>
+            <span class="file-chip">css/player.css</span>
+            <span class="file-chip">js/core.js</span>
+            <span class="file-chip">js/player.js</span>
+            <span class="file-chip">replaceables/</span>
+            <span class="file-chip">打包清单.txt（按需）</span>
+          </div>
+        </div>
+        <div class="package-col">
+          <span class="package-col-title">不会装进信封</span>
+          <div class="file-chips">
+            <span class="file-chip is-excluded">editor.html</span>
+            <span class="file-chip is-excluded">js/editor.js</span>
+            <span class="file-chip is-excluded">css/editor.css</span>
+            <span class="file-chip is-excluded">本地草稿</span>
+            <span class="file-chip is-excluded">tools/</span>
+          </div>
+        </div>
+      </div>
+      <p class="package-note">新的「导出可玩包.zip」只打入 IndexedDB 缓存素材，不会读取磁盘上的 replaceables 文件夹；旧的 <code>export-playable.bat</code> 仍保留，用于直接打包磁盘文件夹。玩家端遇到缺失素材时，会用渐变、立绘或占位角色安静地补上。</p>
+      <div class="modal-actions">
+        <button class="btn btn-dark" type="button" data-close-modal>知道了，去导出故事</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="assetModal" hidden>
+    <section class="modal asset-modal" role="dialog" aria-modal="true" aria-labelledby="assetModalTitle">
+      <button class="modal-close" type="button" data-close-asset aria-label="关闭">×</button>
+      <div class="asset-head">
+        <div class="modal-stamp asset-stamp" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M8 20a4 4 0 0 1 4-4h13l6 7h21a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20Z" fill="#f1c987" stroke="#7c532d" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M32 29v18m0 0-7-7m7 7 7-7" stroke="#3c3024" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow modal-eyebrow">LOCAL ASSETS · 本地素材</p>
+          <h2 id="assetModalTitle">本地素材登记 / 导入</h2>
+          <p class="asset-lead">选择或拖入图片 / 视频 / 音频，立即用本地对象 URL 预览。素材 Blob 与规范化相对路径会写入 IndexedDB 并同步到草稿；刷新后自动恢复，不需要下载 manifest.js。</p>
+        </div>
+      </div>
+
+      <div class="asset-steps" aria-label="使用步骤">
+        <span><b>1</b> 选择或拖入图片 / 视频 / 音频</span>
+        <span><b>2</b> 预览并写入 IndexedDB 与草稿</span>
+        <span><b>3</b> 导出可玩包.zip 自动生成运行文件</span>
+      </div>
+
+      <div class="asset-tabs" id="assetTabs" role="tablist" aria-label="素材类型">
+        <button class="asset-tab is-active" type="button" role="tab" data-asset-kind="background" aria-selected="true">背景图 <small>backgrounds</small></button>
+        <button class="asset-tab" type="button" role="tab" data-asset-kind="video" aria-selected="false">角色立绘 / 视频 <small>characters</small></button>
+        <button class="asset-tab" type="button" role="tab" data-asset-kind="bgm" aria-selected="false">BGM <small>bgm</small></button>
+        <button class="asset-tab" type="button" role="tab" data-asset-kind="voice" aria-selected="false">语音 <small>voice</small></button>
+      </div>
+
+      <div class="asset-panel" id="assetPanel" role="tabpanel">
+        <p class="asset-kind-tip" id="assetKindTip"></p>
+        <div class="asset-dropzone" id="assetDropzone">
+          <div class="asset-file-pick">
+            <button class="btn-paper asset-choose-btn" id="btnChooseAsset" type="button">选择文件…</button>
+            <input type="file" id="assetFileInput" hidden>
+            <div class="asset-file-meta">
+              <strong id="assetFileName" class="is-empty">尚未选择文件</strong>
+              <span id="assetFileNameHint">文件只在本地浏览器处理，不上传。</span>
+            </div>
+          </div>
+          <div class="asset-drop-hint">也可以把图片 / 视频 / 音频文件拖到这里</div>
+        </div>
+        <div class="asset-folder-note">
+          <span>将记录的规范化相对路径</span>
+          <code id="assetTargetFolder">replaceables/backgrounds/…</code>
+        </div>
+        <div id="assetFields"></div>
+        <div class="asset-message is-error" id="assetError" role="alert" hidden></div>
+        <div class="asset-message is-success" id="assetSuccess" role="status" hidden></div>
+        <div class="asset-register-row">
+          <button class="btn btn-dark" id="btnRegisterAsset" type="button">存入 IndexedDB 并登记到草稿</button>
+          <span class="asset-edit-note">只预览与写入草稿映射；选择文件不会触发下载。其它 manifest 条目保持原样。</span>
+        </div>
+      </div>
+
+      <div class="asset-map-list" id="assetMapList" aria-live="polite"></div>
+
+      <div class="asset-save-bar" id="assetSaveBar">
+        <div class="asset-save-copy">
+          <strong id="assetSaveTitle">资源映射自动保存到草稿</strong>
+          <span id="assetSaveNotice">素材 Blob 存入 IndexedDB；故事草稿与资源映射存入浏览器本地，刷新后自动恢复。</span>
+        </div>
+        <span class="asset-cache-summary" id="assetCacheSummary">缓存读取中…</span>
+      </div>
+
+      <p class="package-note asset-footnote">路径自动规范化并保存为相对路径，例如 <code>replaceables/backgrounds/bg1.jpg</code>、<code>replaceables/characters/char_a/talk.mp4</code>、<code>replaceables/bgm/bgm1.mp3</code>、<code>replaceables/voice/char_a/line_001.mp3</code>。导出可玩包时，IndexedDB 中已缓存的素材会按这些路径打进 zip；未缓存的映射会写入 <code>打包清单.txt</code>。刷新后若预览失效，会显示文件名占位，不会报错。</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="manifest.js"></script>
+  <script src="story.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/zip-lite.js"></script>
+  <script src="js/player-bundle.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

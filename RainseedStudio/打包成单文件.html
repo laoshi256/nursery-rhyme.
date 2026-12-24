@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="zh-CN" data-rainseed-single-file-packer="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>打包成单文件 · Rainseed Studio</title>
+  <style>
+    :root {
+      --night: #071817;
+      --night-2: #0d2422;
+      --paper: #f6f1e7;
+      --paper-2: #fffaf1;
+      --ink: #18302b;
+      --muted: #6b7b70;
+      --line: rgba(25, 51, 45, 0.13);
+      --teal: #236a60;
+      --teal-dark: #174d46;
+      --gold: #d4a161;
+      --gold-soft: #f4dfbd;
+      --danger: #9c4938;
+      --danger-bg: #fff0e8;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+      --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; background: var(--night); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #e8ede2;
+      font-family: var(--sans);
+      line-height: 1.65;
+      background:
+        radial-gradient(900px 560px at 84% -12%, rgba(108, 173, 145, 0.2), transparent 68%),
+        radial-gradient(760px 600px at 5% 108%, rgba(207, 152, 92, 0.12), transparent 70%),
+        linear-gradient(150deg, #071716 0%, #0b211f 48%, #071514 100%);
+    }
+
+    button, input { font: inherit; }
+    button, label, a { -webkit-tap-highlight-color: transparent; }
+    .shell {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 42px 24px 66px;
+    }
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+      padding: 0 4px 8px;
+    }
+    .seal {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      color: #1d3e38;
+      background: linear-gradient(145deg, #f8e3bd, #d3a162);
+      border-radius: 18px 6px 18px 6px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .seal svg { width: 36px; height: 36px; }
+    .eyebrow {
+      margin: 3px 0 7px;
+      color: #d9bf92;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      color: #faf3e5;
+      font-size: clamp(29px, 4vw, 44px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+    .lede {
+      max-width: 700px;
+      margin: 12px 0 0;
+      color: #b8c9bf;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      color: #d4dfd0;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(225, 238, 219, 0.12);
+      border-radius: 999px;
+    }
+    .pill::before {
+      width: 5px;
+      height: 5px;
+      content: "";
+      background: #d9ad72;
+      border-radius: 50%;
+    }
+    .panel {
+      margin-top: 22px;
+      padding: clamp(20px, 4vw, 34px);
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 16px 5px 16px 5px;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.27), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+    .step {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      color: #f7e9cf;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--teal-dark);
+      border-radius: 9px 3px 9px 3px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.7;
+    }
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 10px 17px;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-decoration: none;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--line);
+      border-radius: 9px 3px 9px 3px;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--paper-2);
+      box-shadow: 0 6px 16px rgba(26, 51, 44, 0.12);
+      transform: translateY(-1px);
+    }
+    .btn:focus-visible, .mode-card:focus-within { outline: 2px solid #b38247; outline-offset: 3px; }
+    .btn:disabled { cursor: not-allowed; opacity: 0.48; filter: grayscale(0.25); }
+    .btn-primary {
+      color: #fbf0dc;
+      background: linear-gradient(140deg, #2e7063, #1e5149);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 9px 20px rgba(31, 76, 68, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(140deg, #348173, #205a51);
+    }
+    .btn-lg { min-height: 48px; padding: 12px 22px; font-size: 13.5px; }
+    .btn-note {
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .folder-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 18px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px dashed rgba(31, 66, 57, 0.28);
+      border-radius: 10px;
+    }
+    .folder-picker .btn-primary { min-width: 186px; }
+    .folder-picker small {
+      display: block;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .structure {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 17px;
+    }
+    .structure div {
+      padding: 9px 11px;
+      color: #53655d;
+      font-family: var(--mono);
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(25, 51, 45, 0.08);
+      border-radius: 7px;
+    }
+    .structure b { color: var(--teal-dark); font-weight: 700; }
+    .status {
+      margin-top: 15px;
+      padding: 10px 13px;
+      color: #365c51;
+      font-size: 11.5px;
+      line-height: 1.65;
+      background: #e8f0e6;
+      border: 1px solid rgba(55, 108, 88, 0.18);
+      border-radius: 8px;
+    }
+    .status.is-error { color: var(--danger); background: var(--danger-bg); border-color: rgba(160, 79, 55, 0.24); }
+    .status.is-busy { color: #72532f; background: #fbf1df; border-color: rgba(166, 117, 64, 0.24); }
+    .status.is-success { color: #235e48; background: #e6f1e4; border-color: rgba(50, 110, 83, 0.24); }
+    .recognition {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 9px;
+      margin-bottom: 15px;
+    }
+    .recognition > div {
+      min-width: 0;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.44);
+      border: 1px solid rgba(25, 51, 45, 0.09);
+      border-radius: 8px;
+    }
+    .recognition span {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+    }
+    .recognition code {
+      display: block;
+      overflow: hidden;
+      color: #254d44;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 9px;
+      margin-bottom: 15px;
+    }
+    .metric {
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(25, 51, 45, 0.08);
+      border-radius: 8px;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 10px; }
+    .metric strong { display: block; color: var(--ink); font-size: 17px; line-height: 1.45; }
+    .metric small { display: block; color: #8c887b; font-size: 9.5px; }
+    .asset-lines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 11px 0 16px;
+    }
+    .asset-chip {
+      padding: 4px 8px;
+      color: #4c6057;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      background: #e6ede2;
+      border: 1px solid rgba(35, 76, 64, 0.1);
+      border-radius: 5px;
+    }
+    .alert {
+      margin: 10px 0 15px;
+      padding: 11px 13px;
+      font-size: 11px;
+      line-height: 1.75;
+      border: 1px solid rgba(173, 110, 61, 0.24);
+      border-radius: 8px;
+      background: #fbf1df;
+      color: #77502c;
+    }
+    .alert strong { display: block; margin-bottom: 2px; }
+    .alert.is-danger { color: var(--danger); background: var(--danger-bg); border-color: rgba(160, 79, 55, 0.24); }
+    .alert ul { margin: 3px 0 0; padding-left: 18px; }
+    .alert li { overflow-wrap: anywhere; }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin: 11px 0 14px;
+    }
+    .mode-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px 14px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(25, 51, 45, 0.12);
+      border-radius: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mode-card:hover { background: rgba(255, 255, 255, 0.68); }
+    .mode-card:has(input:checked) {
+      background: #fff9ed;
+      border-color: rgba(154, 105, 53, 0.58);
+      box-shadow: inset 3px 0 0 #b17a42, 0 7px 19px rgba(72, 57, 35, 0.08);
+    }
+    .mode-card.is-disabled { cursor: not-allowed; opacity: 0.52; }
+    .mode-card input {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin: 3px 0 0;
+      accent-color: #9d7241;
+    }
+    .mode-card strong { display: block; color: #24463e; font-size: 13px; }
+    .mode-card small { display: block; margin-top: 3px; color: #6d766c; font-size: 10.5px; line-height: 1.65; }
+    .mode-card small b { color: #8b5b2f; font-family: var(--mono); font-weight: 700; }
+    .build-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      padding-top: 3px;
+    }
+    .check-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    .check-line input { accent-color: #9d7241; }
+    .result {
+      border-color: rgba(209, 170, 116, 0.36);
+      background: #fbf4e7;
+    }
+    .result-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .result-check {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      color: #1e5c4b;
+      font-size: 19px;
+      background: #deeedf;
+      border-radius: 50%;
+    }
+    .result h2 { color: #254a40; }
+    .result .file-name {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 7px;
+      color: #7e522c;
+      font-family: var(--mono);
+      font-size: 11px;
+      background: #f0e1c5;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+    }
+    .result-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .result-facts > div {
+      padding: 9px 11px;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(25, 51, 45, 0.09);
+      border-radius: 7px;
+    }
+    .result-facts span { display: block; color: var(--muted); font-size: 9.5px; }
+    .result-facts strong { display: block; color: #2c4e43; font-size: 13px; }
+    .result-note { color: #6d6658; font-size: 10.5px; line-height: 1.8; }
+    .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 13px; }
+    .result-actions .btn { min-height: 35px; padding: 7px 13px; font-size: 11px; }
+    .footnote {
+      margin: 21px 4px 0;
+      color: #7e9990;
+      font-size: 10px;
+      line-height: 1.8;
+    }
+    details.help {
+      margin-top: 16px;
+      color: #b9cbc1;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+    details.help summary { cursor: pointer; color: #d5c5a9; }
+    details.help ul { margin: 8px 0 0; padding-left: 20px; }
+    code.inline {
+      padding: 1px 4px;
+      color: #d9bd91;
+      font-family: var(--mono);
+      font-size: 0.92em;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 3px;
+    }
+    @media (max-width: 640px) {
+      .shell { padding: 24px 14px 46px; }
+      .hero { gap: 13px; }
+      .seal { width: 48px; height: 48px; border-radius: 14px 5px 14px 5px; }
+      .seal svg { width: 28px; height: 28px; }
+      .panel { margin-top: 16px; border-radius: 13px 4px 13px 4px; padding: 19px 16px; }
+      .folder-picker { padding: 13px; }
+      .folder-picker .btn-primary { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 3.5C10.6 8.2 7.2 12.8 7.2 18.1a8.8 8.8 0 0 0 17.6 0C24.8 12.8 21.4 8.2 16 3.5Z" fill="currentColor"/>
+          <path d="M16 11.2v13.3m0-7.2c-3.2-.2-5-1.8-5.8-4.4M16 19c2.8-.2 4.6-1.6 5.6-4" stroke="#f8ecd7" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">RAINSEED STUDIO · SINGLE FILE PACKER</p>
+        <h1>把故事折成一页</h1>
+        <p class="lede">选一个 Rainseed 项目文件夹，把这个播放器、剧情和全部引用素材收进同一个 HTML。双击成品就能玩，不用服务器，也不带编辑器。</p>
+        <div class="hero-pills">
+          <span class="pill">纯本地 · 文件不上传</span>
+          <span class="pill">纯静态 · 无 npm</span>
+          <span class="pill">输出：点这里开始游戏.html</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel" id="pickerPanel">
+      <div class="section-head">
+        <span class="step">01</span>
+        <div>
+          <h2>选择项目文件夹</h2>
+          <p class="section-sub">选包含 <code class="inline">index.html</code>、<code class="inline">story.js</code>、<code class="inline">manifest.js</code> 和 <code class="inline">replaceables/</code> 的文件夹。选它的上一级也可以，会自动找项目。</p>
+        </div>
+      </div>
+
+      <div class="folder-picker">
+        <input type="file" id="folderInput" webkitdirectory multiple hidden>
+        <label class="btn btn-primary" for="folderInput" id="pickLabel">选择项目文件夹</label>
+        <div>
+          <span class="btn-note" id="pickerHint">还没有选择文件夹。只会在本机浏览器里读取，不会上传。</span>
+          <small>提示：若同时有多个版本，请选择要分享的那一份；成品不读取编辑器草稿。</small>
+        </div>
+      </div>
+
+      <div class="structure" aria-label="推荐的项目结构">
+        <div><b>index.html</b> · 播放器入口</div>
+        <div><b>story.js</b> · 当前剧情</div>
+        <div><b>manifest.js</b> · 资源映射</div>
+        <div><b>css/</b> + <b>js/</b> · 样式与播放器</div>
+        <div><b>replaceables/</b> · 图片 / 音频 / 视频</div>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="panel" id="analysisSection" hidden>
+      <div class="section-head">
+        <span class="step">02</span>
+        <div>
+          <h2>识别结果与体积预估</h2>
+          <p class="section-sub">预估按引用素材的原始字节与 Base64 膨胀（约 4/3）计算，实际大小以生成结果为准。</p>
+        </div>
+      </div>
+      <div id="analysisBody"></div>
+
+      <div class="mode-grid" role="radiogroup" aria-label="打包模式">
+        <label class="mode-card" id="modeFullCard">
+          <input type="radio" name="packageMode" id="modeFull" value="full">
+          <span>
+            <strong>完整模式 · 全部内嵌</strong>
+            <small>背景、立绘、BGM、语音与视频全部收进 HTML。预估 <b id="fullModeSize">—</b></small>
+          </span>
+        </label>
+        <label class="mode-card" id="modeLightCard">
+          <input type="radio" name="packageMode" id="modeLight" value="light">
+          <span>
+            <strong>轻量模式 · 跳过视频</strong>
+            <small>不内嵌视频，保留立绘；没有立绘的角色显示原文字占位。预估 <b id="lightModeSize">—</b></small>
+          </span>
+        </label>
+      </div>
+
+      <div class="build-row">
+        <button class="btn btn-primary btn-lg" id="btnBuild" type="button" disabled>生成并下载 点这里开始游戏.html</button>
+        <label class="check-line"><input type="checkbox" id="autoDownload" checked> 选好文件夹后自动按默认模式打包并下载</label>
+      </div>
+    </section>
+
+    <section class="panel result" id="resultSection" hidden>
+      <div class="result-head">
+        <span class="result-check" aria-hidden="true">✓</span>
+        <div>
+          <p class="eyebrow" style="color:#9b7040;margin:0 0 3px">READY TO SHARE</p>
+          <h2>单文件已生成</h2>
+        </div>
+      </div>
+      <div id="resultBody"></div>
+      <div class="result-actions">
+        <a class="btn btn-primary" id="btnAgain" href="#" download="点这里开始游戏.html" hidden>再次下载 点这里开始游戏.html</a>
+        <span class="btn-note" id="againHint">如果浏览器拦截了自动下载，点这个按钮再试一次。</span>
+      </div>
+    </section>
+
+    <details class="help">
+      <summary>它是怎么工作的 / 边界</summary>
+      <ul>
+        <li>入口 HTML 的所有本地 <code class="inline">&lt;script src&gt;</code> 与 <code class="inline">&lt;link rel="stylesheet"&gt;</code> 会按原顺序内联；<code class="inline">story.js</code> 与 <code class="inline">manifest.js</code> 转成内联对象，<code class="inline">replaceables/</code> 引用按文件字节转成 Base64 data URL。</li>
+        <li>只打包入口实际引用的素材；<code class="inline">editor.html</code>、这个打包工具、草稿节点和编辑器代码不会进入成品。</li>
+        <li>需要浏览器提供目录选择（<code class="inline">webkitdirectory</code>）与 FileReader，未用 fetch / XHR。推荐桌面 Edge 或 Chrome。</li>
+        <li><strong>100 MB 视频阈值：</strong>视频合计超过该值时默认切换到轻量模式并提醒；仍可手动切回完整模式。轻量模式把视频字段置空，让播放器按原有规则回退到立绘或文字占位。</li>
+        <li>生成过程中请保持本页打开。视频等大文件会占用较多内存；完整模式尤其明显。</li>
+      </ul>
+    </details>
+
+    <p class="footnote">只在本机浏览器里读取与生成，不上传。成品不依赖 <code class="inline">fetch</code> 或外部相对路径，可离线双击打开。此工具不会修改任何现有文件。</p>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var OUTPUT_NAME = '点这里开始游戏.html';
+    var TOOL_MARK = 'data-rainseed-single-file-packer';
+    var VIDEO_LIMIT = 100 * 1024 * 1024;
+    var IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'svg', 'bmp', 'ico']);
+    var AUDIO_EXT = new Set(['wav', 'mp3', 'ogg', 'm4a', 'aac', 'flac', 'opus']);
+    var VIDEO_EXT = new Set(['webm', 'mp4', 'ogv', 'mov', 'm4v']);
+    var FONT_EXT = new Set(['woff', 'woff2', 'ttf', 'otf', 'eot']);
+    var ASSET_EXT = new Set([].concat(Array.from(IMAGE_EXT), Array.from(AUDIO_EXT), Array.from(VIDEO_EXT), Array.from(FONT_EXT)));
+    var MIME_BY_EXT = {
+      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif',
+      gif: 'image/gif', svg: 'image/svg+xml', bmp: 'image/bmp', ico: 'image/x-icon',
+      wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', opus: 'audio/ogg',
+      webm: 'video/webm', mp4: 'video/mp4', ogv: 'video/ogg', mov: 'video/quicktime', m4v: 'video/x-m4v',
+      woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', eot: 'application/vnd.ms-fontobject'
+    };
+    var ROLE_LABEL = { background: '背景图', portrait: '立绘', bgm: 'BGM', voice: '语音', video: '视频', other: '其他' };
+    var state = { analysis: null, token: 0, building: false, objectUrl: '' };
+    var els = {};
+
+    function $(id) { return document.getElementById(id); }
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+    function fmtBytes(bytes) {
+      var n = Number(bytes) || 0;
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+      if (n < 1024 * 1024 * 1024) return (n / 1048576).toFixed(2) + ' MB';
+      return (n / 1073741824).toFixed(2) + ' GB';
+    }
+    function baseName(value) { return String(value || '').replace(/\\/g, '/').split('/').pop(); }
+    function dirName(value) {
+      var s = String(value || '').replace(/\\/g, '/');
+      var i = s.lastIndexOf('/');
+      return i >= 0 ? s.slice(0, i) : '';
+    }
+    function normRel(value) {
+      var parts = [];
+      String(value || '').replace(/\\/g, '/').split('/').forEach(function (part) {
+        if (!part || part === '.') return;
+        if (part === '..') parts.pop();
+        else parts.push(part);
+      });
+      return parts.join('/');
+    }
+    function normKey(value) { return normRel(value).normalize('NFC').toLowerCase(); }
+    function extOf(value) {
+      var s = String(value || '').replace(/\\/g, '/').split('#')[0].split('?')[0];
+      var name = s.split('/').pop() || '';
+      var i = name.lastIndexOf('.');
+      return i >= 0 ? name.slice(i + 1).toLowerCase() : '';
+    }
+    function kindOfPath(value) {
+      var ext = extOf(value);
+      if (VIDEO_EXT.has(ext)) return 'video';
+      if (AUDIO_EXT.has(ext)) return 'audio';
+      if (IMAGE_EXT.has(ext)) return 'image';
+      if (FONT_EXT.has(ext)) return 'font';
+      return 'other';
+    }
+    function isRemoteRef(value) { return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(String(value || '').trim()); }
+    function isLocalRef(value) {
+      var s = String(value || '').trim();
+      return !!s && !isRemoteRef(s) && s.charAt(0) !== '#';
+    }
+    function looksLikeAssetPath(value) {
+      if (!isLocalRef(value)) return false;
+      var s = String(value).trim();
+      if (!s || s.length > 2048 || /\s/.test(s)) return false;
+      return ASSET_EXT.has(extOf(s));
+    }
+    function resolveRefPath(baseDir, raw) {
+      var s = String(raw || '').trim().replace(/\\/g, '/').split('#')[0].split('?')[0];
+      try { s = decodeURIComponent(s); } catch (error) { /* keep original */ }
+      s = s.replace(/\\/g, '/').replace(/^\/+/, '');
+      var parts = baseDir ? baseDir.split('/').filter(Boolean) : [];
+      s.split('/').forEach(function (part) {
+        if (!part || part === '.') return;
+        if (part === '..') parts.pop();
+        else parts.push(part);
+      });
+      return parts.join('/');
+    }
+    function mimeFor(file) {
+      var type = String(file.type || '').split(';')[0].trim();
+      if (type && type !== 'application/octet-stream') return type;
+      return MIME_BY_EXT[extOf(file.name)] || 'application/octet-stream';
+    }
+    function readAsDataUrl(file) {
+      return new Promise(function (resolve, reject) {
+        var mime = mimeFor(file);
+        var blob = file;
+        if (file.type !== mime) {
+          try { blob = new File([file], file.name, { type: mime, lastModified: file.lastModified }); }
+          catch (error) { blob = file; }
+        }
+        var reader = new FileReader();
+        reader.onload = function () { resolve(String(reader.result || '')); };
+        reader.onerror = function () { reject(reader.error || new Error('读取失败：' + file.name)); };
+        reader.readAsDataURL(blob);
+      });
+    }
+    function dataUrlLength(file) {
+      return ('data:' + mimeFor(file) + ';base64,').length + Math.ceil(file.size / 3) * 4;
+    }
+    function fileText(file) {
+      return file.text().then(function (text) { return String(text).replace(/^\uFEFF/, ''); });
+    }
+    function parseHtml(text) { return new DOMParser().parseFromString(text, 'text/html'); }
+    function jsonForScript(value) {
+      return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    }
+    function escapeScript(text) { return String(text).replace(/<\/script/gi, '<\\/script'); }
+    function escapeStyle(text) { return String(text).replace(/<\/style/gi, '<\\/style'); }
+    function pause(ms) { return new Promise(function (resolve) { window.setTimeout(resolve, ms || 0); }); }
+    function utf8Length(text) { return new TextEncoder().encode(String(text)).length; }
+
+    function setStatus(text, kind) {
+      els.status.hidden = !text;
+      els.status.textContent = text || '';
+      els.status.className = 'status' + (kind ? ' is-' + kind : '');
+    }
+    function showResultError(message) {
+      var box = els.analysisBody.querySelector('.build-result-error');
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'alert is-danger build-result-error';
+        els.analysisBody.appendChild(box);
+      }
+      box.innerHTML = '<strong>无法生成</strong><span>' + esc(message) + '</span>';
+    }
+    function clearResultError() {
+      var box = els.analysisBody && els.analysisBody.querySelector('.build-result-error');
+      if (box) box.remove();
+    }
+
+    function buildEntries(fileList) {
+      var entries = [];
+      var seen = new Set();
+      Array.prototype.forEach.call(fileList || [], function (file) {
+        var rel = normRel(file.webkitRelativePath || file.name || '');
+        if (!rel) return;
+        var key = normKey(rel);
+        if (seen.has(key)) return;
+        seen.add(key);
+        entries.push({ file: file, rel: rel, key: key });
+      });
+      return entries;
+    }
+    function makeLookup(entries) {
+      var exact = new Map();
+      entries.forEach(function (entry) { exact.set(entry.key, entry); });
+      return function (resolved) {
+        var key = normKey(resolved);
+        if (exact.has(key)) return exact.get(key);
+        var suffix = '/' + key;
+        var hits = entries.filter(function (entry) { return entry.key === key || entry.key.slice(-suffix.length) === suffix; });
+        return hits.length === 1 ? hits[0] : null;
+      };
+    }
+
+    function elementIsStylesheet(link) {
+      return (' ' + String(link.getAttribute('rel') || '').toLowerCase() + ' ').indexOf(' stylesheet ') >= 0;
+    }
+
+    async function findEntry(entries, lookup) {
+      var best = null;
+      for (var i = 0; i < entries.length; i += 1) {
+        var entry = entries[i];
+        if (!/\.html?$/i.test(entry.rel)) continue;
+        var base = baseName(entry.rel).toLowerCase();
+        if (base === 'editor.html' || base === '打包成单文件.html') continue;
+        var text;
+        try { text = await fileText(entry.file); } catch (error) { continue; }
+        if (text.indexOf(TOOL_MARK) !== -1) continue;
+        var doc;
+        try { doc = parseHtml(text); } catch (error) { continue; }
+        if (!doc.getElementById('player')) continue;
+        var dir = dirName(entry.rel);
+        var hasStory = false, hasManifest = false, resolvedScripts = 0, stylesheetCount = 0;
+        Array.prototype.forEach.call(doc.querySelectorAll('script[src]'), function (script) {
+          var src = String(script.getAttribute('src') || '').trim();
+          if (!isLocalRef(src)) return;
+          var hit = lookup(resolveRefPath(dir, src));
+          if (!hit) return;
+          resolvedScripts += 1;
+          var name = baseName(hit.rel).toLowerCase();
+          if (name === 'story.js') hasStory = true;
+          if (name === 'manifest.js') hasManifest = true;
+        });
+        Array.prototype.forEach.call(doc.querySelectorAll('link[href]'), function (link) {
+          if (!elementIsStylesheet(link)) return;
+          var href = String(link.getAttribute('href') || '').trim();
+          if (href && lookup(resolveRefPath(dir, href))) stylesheetCount += 1;
+        });
+        if (!hasStory || !hasManifest) continue;
+        var score = resolvedScripts * 3 + stylesheetCount * 2 + (base === 'index.html' ? 8 : 0);
+        if (!best || score > best.score) best = { entry: entry, score: score, text: text, doc: doc };
+      }
+      return best;
+    }
+
+    function loadAssigned(source, prop) {
+      var code = String(source).replace(/^\uFEFF/, '');
+      var sandbox = {};
+      try {
+        var fn = new Function('window', code + '\n;return (typeof window.' + prop + " !== 'undefined') ? window." + prop + ' : undefined;');
+        var value = fn(sandbox);
+        if (value && typeof value === 'object') return value;
+      } catch (error) {
+        throw new Error(prop + ' 解析失败：' + ((error && error.message) || error));
+      }
+      throw new Error(prop + ' 解析失败：文件里没有可读取的 ' + prop + ' 对象。');
+    }
+
+    function collectMediaRefs(manifest, story, baseDir) {
+      var refs = [];
+      var remote = [];
+      var seen = new WeakSet();
+      function visit(value, trail, holder, key) {
+        if (typeof value === 'string') {
+          var trimmed = value.trim();
+          if (!trimmed || trimmed.length > 4096) return;
+          if (/^https?:\/\//i.test(trimmed) && ASSET_EXT.has(extOf(trimmed))) {
+            remote.push({ raw: trimmed, trail: trail, kind: kindOfPath(trimmed) });
+            return;
+          }
+          if (!looksLikeAssetPath(trimmed)) return;
+          var resolved = resolveRefPath(baseDir, trimmed);
+          if (!resolved) return;
+          refs.push({ holder: holder, key: key, raw: value, trimmed: trimmed, resolved: resolved, kind: kindOfPath(trimmed), trail: trail });
+          return;
+        }
+        if (value === null || typeof value !== 'object') return;
+        if (seen.has(value)) return;
+        seen.add(value);
+        if (Array.isArray(value)) {
+          value.forEach(function (item, index) { visit(item, trail + '[' + index + ']', value, index); });
+        } else {
+          Object.keys(value).forEach(function (childKey) {
+            visit(value[childKey], trail ? trail + '.' + childKey : childKey, value, childKey);
+          });
+        }
+      }
+      visit(manifest, 'manifest', null, null);
+      visit(story, 'story', null, null);
+      return { refs: refs, remote: remote };
+    }
+
+    function roleFor(trail, rawPath, kind) {
+      var t = String(trail || '').toLowerCase();
+      var p = String(rawPath || '').replace(/\\/g, '/').toLowerCase();
+      if (kind === 'video') return 'video';
+      if (t.indexOf('.bgm.') !== -1 || t.indexOf('.bgm[') !== -1) return 'bgm';
+      if (t.indexOf('.backgrounds.') !== -1 || t.indexOf('background') !== -1 || p.indexOf('/backgrounds/') !== -1) return 'background';
+      if (t.indexOf('voice') !== -1 || p.indexOf('/voice/') !== -1) return 'voice';
+      if (t.indexOf('portrait') !== -1 || t.indexOf('.characters.') !== -1 || p.indexOf('/portraits/') !== -1 || p.indexOf('/characters/') !== -1) return 'portrait';
+      if (kind === 'audio') return 'bgm';
+      if (kind === 'image') return 'background';
+      return 'other';
+    }
+
+    async function analyzeEntries(entries, token) {
+      var lookup = makeLookup(entries);
+      var found = await findEntry(entries, lookup);
+      if (!found) {
+        throw new Error('没有找到可用的播放器入口 HTML。请选择包含 index.html、story.js、manifest.js、replaceables/ 的项目文件夹（也可以选它的上一级）。');
+      }
+      var entry = found.entry;
+      var entryDir = dirName(entry.rel);
+      var doc = found.doc;
+      var missing = [];
+      var external = [];
+      var scripts = [];
+      var styles = [];
+
+      Array.prototype.forEach.call(doc.querySelectorAll('script[src]'), function (script) {
+        var src = String(script.getAttribute('src') || '').trim();
+        if (!src) return;
+        if (!isLocalRef(src)) { external.push({ type: 'script', raw: src }); return; }
+        var resolved = resolveRefPath(entryDir, src);
+        var hit = lookup(resolved);
+        if (!hit) { missing.push({ raw: src, resolved: resolved, kind: 'script', trail: '入口 HTML <script src>（脚本）' }); return; }
+        var name = baseName(hit.rel).toLowerCase();
+        var role = name === 'story.js' ? 'story' : (name === 'manifest.js' ? 'manifest' : 'script');
+        scripts.push({ raw: src, resolved: resolved, entry: hit, role: role });
+      });
+
+      Array.prototype.forEach.call(doc.querySelectorAll('link[href]'), function (link) {
+        if (!elementIsStylesheet(link)) return;
+        var href = String(link.getAttribute('href') || '').trim();
+        if (!href) return;
+        if (!isLocalRef(href)) { external.push({ type: 'stylesheet', raw: href }); return; }
+        var resolved = resolveRefPath(entryDir, href);
+        var hit = lookup(resolved);
+        if (!hit) { missing.push({ raw: href, resolved: resolved, kind: 'stylesheet', trail: '入口 HTML <link rel="stylesheet">（样式）' }); return; }
+        styles.push({ raw: href, resolved: resolved, entry: hit });
+      });
+
+      var storyScript = scripts.filter(function (item) { return item.role === 'story'; })[0];
+      var manifestScript = scripts.filter(function (item) { return item.role === 'manifest'; })[0];
+      if (!storyScript) throw new Error('入口 HTML 没有引用 story.js。请确认选择的是播放器入口（不是 editor.html）。');
+      if (!manifestScript) throw new Error('入口 HTML 没有引用 manifest.js。请确认项目文件完整。');
+
+      var storyText = await fileText(storyScript.entry.file);
+      var manifestText = await fileText(manifestScript.entry.file);
+      var story = loadAssigned(storyText, 'RAINSEED_STORY');
+      var manifest = loadAssigned(manifestText, 'RAINSEED_MANIFEST');
+      if (!story || !Array.isArray(story.nodes)) throw new Error('story.js 中没有找到 nodes 数组，无法打包。');
+
+      var collected = collectMediaRefs(manifest, story, entryDir);
+      var assetByKey = new Map();
+      var missingRefKeys = new Set();
+      collected.refs.forEach(function (ref) {
+        var key = normKey(ref.resolved);
+        var hit = lookup(ref.resolved);
+        if (!hit) {
+          ref.missing = true;
+          if (!missingRefKeys.has(key)) {
+            missingRefKeys.add(key);
+            missing.push({ raw: ref.trimmed, resolved: ref.resolved, kind: ref.kind, trail: ref.trail });
+          }
+          return;
+        }
+        ref.entry = hit;
+        var asset = assetByKey.get(key);
+        if (!asset) {
+          asset = {
+            key: key, resolved: ref.resolved, entry: hit, file: hit.file, kind: ref.kind,
+            role: roleFor(ref.trail, ref.trimmed, ref.kind),
+            mime: mimeFor(hit.file), size: hit.file.size
+          };
+          assetByKey.set(key, asset);
+        }
+      });
+
+      var assets = Array.from(assetByKey.values());
+      var videoAssets = assets.filter(function (asset) { return asset.kind === 'video'; });
+      var videoBytes = videoAssets.reduce(function (sum, asset) { return sum + asset.size; }, 0);
+
+      var nonStoryScriptBytes = scripts.reduce(function (sum, item) {
+        return sum + (item.role === 'story' || item.role === 'manifest' ? 0 : item.entry.file.size);
+      }, 0);
+      var styleBytes = styles.reduce(function (sum, item) { return sum + item.entry.file.size; }, 0);
+      var baseBytes = utf8Length(found.text) + nonStoryScriptBytes + styleBytes + JSON.stringify(manifest).length + JSON.stringify(story).length + 8192;
+      var estimateFull = baseBytes;
+      var estimateLight = baseBytes;
+      assets.forEach(function (asset) {
+        var size = dataUrlLength(asset.file);
+        estimateFull += size;
+        if (asset.kind !== 'video') estimateLight += size;
+      });
+
+      return {
+        token: token, entries: entries, lookup: lookup, entry: entry, entryDir: entryDir, entryText: found.text,
+        scripts: scripts, styles: styles, storyScript: storyScript, manifestScript: manifestScript,
+        story: story, manifest: manifest, refs: collected.refs, remote: collected.remote,
+        assets: assets, assetByKey: assetByKey, videoAssets: videoAssets, videoBytes: videoBytes,
+        missing: missing, external: external, filesCount: entries.length,
+        replaceableFilesCount: entries.filter(function (item) { return /(^|\/)replaceables\//i.test(item.rel); }).length,
+        baseBytes: baseBytes, estimateFull: estimateFull, estimateLight: estimateLight
+      };
+    }
+
+    function blockingMissing(a, mode) {
+      return a.missing.filter(function (item) { return !(mode === 'light' && item.kind === 'video'); });
+    }
+    function selectedMode() { return els.modeLight.checked ? 'light' : 'full'; }
+    function modeName(mode) { return mode === 'light' ? '轻量模式' : '完整模式'; }
+
+    function renderAnalysis(a) {
+      var totals = {};
+      Object.keys(ROLE_LABEL).forEach(function (role) { totals[role] = { count: 0, bytes: 0 }; });
+      a.assets.forEach(function (asset) {
+        var role = totals[asset.role] ? asset.role : 'other';
+        totals[role].count += 1;
+        totals[role].bytes += asset.size;
+      });
+      var chips = Object.keys(ROLE_LABEL).filter(function (role) { return totals[role].count > 0; }).map(function (role) {
+        return '<span class="asset-chip">' + esc(ROLE_LABEL[role]) + ' ' + totals[role].count + ' 个 · ' + fmtBytes(totals[role].bytes) + '</span>';
+      }).join('');
+      if (!chips) chips = '<span class="asset-chip">没有发现外部资源引用</span>';
+
+      var html = '' +
+        '<div class="recognition">' +
+          '<div><span>识别到的项目目录</span><code>' + esc(a.entryDir ? a.entryDir + '/' : '所选文件夹根目录 /') + '</code></div>' +
+          '<div><span>播放器入口</span><code title="' + esc(a.entry.rel) + '">' + esc(a.entry.rel) + '</code></div>' +
+          '<div><span>story.js</span><code>' + esc(a.storyScript.entry.rel) + '</code></div>' +
+          '<div><span>manifest.js</span><code>' + esc(a.manifestScript.entry.rel) + '</code></div>' +
+        '</div>' +
+        '<div class="metric-grid">' +
+          '<div class="metric"><span>选中文件</span><strong>' + a.filesCount + '</strong><small>其中 replaceables/ 有 ' + a.replaceableFilesCount + ' 个</small></div>' +
+          '<div class="metric"><span>实际引用素材</span><strong>' + a.assets.length + '</strong><small>待转成 Base64</small></div>' +
+          '<div class="metric"><span>引用视频</span><strong>' + a.videoAssets.length + '</strong><small>合计 ' + fmtBytes(a.videoBytes) + '</small></div>' +
+          '<div class="metric"><span>完整模式预估</span><strong>' + fmtBytes(a.estimateFull) + '</strong><small>含 Base64 膨胀</small></div>' +
+          '<div class="metric"><span>轻量模式预估</span><strong>' + fmtBytes(a.estimateLight) + '</strong><small>' + (a.videoAssets.length ? '少 ' + fmtBytes(a.videoBytes) + ' 视频' : '无视频可省') + '</small></div>' +
+        '</div>' +
+        '<div class="asset-lines">' + chips + '</div>';
+
+      if (a.videoBytes > VIDEO_LIMIT) {
+        html += '<div class="alert"><strong>视频合计 ' + fmtBytes(a.videoBytes) + '，超过 100 MB 阈值。</strong>' +
+          '已默认选择「轻量模式」，不会把视频塞进 HTML。仍可手动切换到完整模式；完整模式会明显更大、更慢，也需要更多内存。</div>';
+      } else if (a.videoAssets.length) {
+        html += '<div class="alert"><strong>视频合计 ' + fmtBytes(a.videoBytes) + '。</strong>' +
+          '未超过 100 MB，默认使用完整模式；如只想发一个更轻的文件，也可以选「轻量模式」跳过视频。</div>';
+      }
+
+      if (a.missing.length) {
+        var blockAll = blockingMissing(a, 'full');
+        html += '<div class="alert' + (blockAll.length ? ' is-danger' : '') + '"><strong>发现 ' + a.missing.length + ' 个缺失引用</strong>' +
+          (blockAll.length ? '请先补齐这些文件，再重新选择文件夹。' : '它们都是视频，轻量模式可以跳过。') +
+          '<ul>' + a.missing.slice(0, 12).map(function (item) {
+            return '<li><code>' + esc(item.raw) + '</code>（' + esc(item.trail) + '）</li>';
+          }).join('') + (a.missing.length > 12 ? '<li>…另有 ' + (a.missing.length - 12) + ' 个</li>' : '') + '</ul></div>';
+      }
+      if (a.remote.length) {
+        html += '<div class="alert"><strong>有 ' + a.remote.length + ' 个远程素材路径不会被内联。</strong>' +
+          '本工具只打包选中的本地文件；远程素材仍需要网络。请改为本地路径，或在音频 / 图片不可用时由原始播放器回退。<ul>' +
+          a.remote.slice(0, 5).map(function (item) { return '<li><code>' + esc(item.raw) + '</code></li>'; }).join('') + '</ul></div>';
+      }
+      if (a.external.length) {
+        html += '<div class="alert"><strong>入口 HTML 引用了 ' + a.external.length + ' 个外部脚本 / 样式。</strong>' +
+          '本工具只能内联本地文件，这些外链不会被内联，离线时可能失效。<ul>' +
+          a.external.slice(0, 5).map(function (item) { return '<li><code>' + esc(item.raw) + '</code></li>'; }).join('') + '</ul></div>';
+      }
+
+      els.analysisBody.innerHTML = html;
+      els.analysisSection.hidden = false;
+      els.fullModeSize.textContent = fmtBytes(a.estimateFull);
+      els.lightModeSize.textContent = fmtBytes(a.estimateLight);
+      updateModeUI();
+    }
+
+    function updateModeUI() {
+      var a = state.analysis;
+      if (!a) return;
+      var mode = selectedMode();
+      var missingFull = blockingMissing(a, 'full').length > 0;
+      var missingLight = blockingMissing(a, 'light').length > 0;
+      els.modeFull.disabled = missingFull;
+      els.modeLight.disabled = missingLight;
+      els.modeFullCard.classList.toggle('is-disabled', missingFull);
+      els.modeLightCard.classList.toggle('is-disabled', missingLight);
+      var blocked = mode === 'light' ? missingLight : missingFull;
+      els.btnBuild.disabled = !!state.building || blocked;
+      els.btnBuild.textContent = state.building ? '正在生成单文件…' : ('生成并下载 · ' + modeName(mode));
+      els.autoDownload.disabled = !!state.building;
+    }
+
+    async function inlineCssUrls(cssText, cssDir) {
+      var regex = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s"']+))\s*\)/gi;
+      var matches = [];
+      var match;
+      while ((match = regex.exec(cssText)) !== null) {
+        matches.push({ start: match.index, end: regex.lastIndex, raw: match[1] || match[2] || match[3] || '' });
+      }
+      if (!matches.length) return cssText;
+      var replacements = new Map();
+      for (var i = 0; i < matches.length; i += 1) {
+        var raw = matches[i].raw.trim();
+        if (!raw || /^(data:|#|https?:|\/\/|blob:|about:)/i.test(raw)) continue;
+        var resolved = resolveRefPath(cssDir, raw);
+        var hit = state.analysis.lookup(resolved);
+        if (!hit) continue;
+        var cacheKey = normKey(resolved);
+        if (!replacements.has(cacheKey)) {
+          try { replacements.set(cacheKey, await readAsDataUrl(hit.file)); } catch (error) { continue; }
+        }
+      }
+      if (!replacements.size) return cssText;
+      var pieces = [];
+      var cursor = 0;
+      matches.forEach(function (item) {
+        var raw = item.raw.trim();
+        if (!raw || /^(data:|#|https?:|\/\/|blob:|about:)/i.test(raw)) return;
+        var hit = state.analysis.lookup(resolveRefPath(cssDir, raw));
+        if (!hit) return;
+        var url = replacements.get(normKey(resolveRefPath(cssDir, raw)));
+        if (!url) return;
+        pieces.push(cssText.slice(cursor, item.start));
+        pieces.push('url("' + url + '")');
+        cursor = item.end;
+      });
+      pieces.push(cssText.slice(cursor));
+      return pieces.join('');
+    }
+
+    async function composeHtml(a, mode, storyCode, manifestCode, token) {
+      var doc = parseHtml(a.entryText);
+
+      var scriptNodes = Array.prototype.slice.call(doc.querySelectorAll('script[src]'));
+      for (var i = 0; i < scriptNodes.length; i += 1) {
+        if (token !== state.token) throw new Error('已换成新的选择，已取消本次打包。');
+        var script = scriptNodes[i];
+        var src = String(script.getAttribute('src') || '').trim();
+        if (!isLocalRef(src)) continue;
+        var resolved = resolveRefPath(a.entryDir, src);
+        var hit = a.lookup(resolved);
+        if (!hit) throw new Error('入口引用的脚本不存在：' + src);
+        var code = hit.key === a.storyScript.entry.key ? storyCode : (hit.key === a.manifestScript.entry.key ? manifestCode : await fileText(hit.file));
+        script.removeAttribute('src');
+        script.removeAttribute('integrity');
+        script.removeAttribute('crossorigin');
+        script.setAttribute('data-rainseed-inlined', 'script');
+        script.textContent = escapeScript(code);
+      }
+
+      var linkNodes = Array.prototype.slice.call(doc.querySelectorAll('link[href]'));
+      for (var j = 0; j < linkNodes.length; j += 1) {
+        if (token !== state.token) throw new Error('已换成新的选择，已取消本次打包。');
+        var link = linkNodes[j];
+        if (!elementIsStylesheet(link)) continue;
+        var href = String(link.getAttribute('href') || '').trim();
+        if (!isLocalRef(href)) continue;
+        var cssEntry = a.lookup(resolveRefPath(a.entryDir, href));
+        if (!cssEntry) throw new Error('入口引用的样式不存在：' + href);
+        var css = await fileText(cssEntry.file);
+        css = await inlineCssUrls(css, dirName(cssEntry.rel));
+        var style = doc.createElement('style');
+        var media = link.getAttribute('media');
+        if (media) style.setAttribute('media', media);
+        style.setAttribute('data-rainseed-inlined', 'stylesheet');
+        style.textContent = escapeStyle(css);
+        link.parentNode.replaceChild(style, link);
+      }
+
+      var inlineStyles = Array.prototype.slice.call(doc.querySelectorAll('style:not([data-rainseed-inlined])'));
+      for (var s = 0; s < inlineStyles.length; s += 1) {
+        if (token !== state.token) throw new Error('已换成新的选择，已取消本次打包。');
+        inlineStyles[s].textContent = escapeStyle(await inlineCssUrls(inlineStyles[s].textContent, a.entryDir));
+      }
+
+      // 入口自身若还带本地图片 / 音频 / 视频标签，也顺势转成 data URL。
+      var mediaNodes = Array.prototype.slice.call(doc.querySelectorAll('img[src],source[src],audio[src],video[src],video[poster],object[data]'));
+      for (var m = 0; m < mediaNodes.length; m += 1) {
+        var node = mediaNodes[m];
+        var attr = node.hasAttribute('poster') ? 'poster' : (node.hasAttribute('data') ? 'data' : 'src');
+        var value = String(node.getAttribute(attr) || '').trim();
+        if (!looksLikeAssetPath(value)) continue;
+        var assetEntry = a.lookup(resolveRefPath(a.entryDir, value));
+        if (!assetEntry) continue;
+        try { node.setAttribute(attr, await readAsDataUrl(assetEntry.file)); } catch (error) { /* leave as is */ }
+      }
+
+      var meta = doc.createElement('meta');
+      meta.setAttribute('name', 'rainseed-package-mode');
+      meta.setAttribute('content', mode);
+      if (doc.head) doc.head.appendChild(meta);
+
+      return '<!doctype html>\n' + doc.documentElement.outerHTML;
+    }
+
+    function auditOutput(html) {
+      var doc = parseHtml(html);
+      var problems = [];
+      var checks = [
+        ['script[src]', 'src'], ['link[rel~="stylesheet"][href]', 'href'],
+        ['img[src]', 'src'], ['source[src]', 'src'], ['audio[src]', 'src'],
+        ['video[src]', 'src'], ['video[poster]', 'poster']
+      ];
+      checks.forEach(function (pair) {
+        Array.prototype.forEach.call(doc.querySelectorAll(pair[0]), function (node) {
+          var value = String(node.getAttribute(pair[1]) || '').trim();
+          if (!value) return;
+          if (/^(data:|https?:|blob:|\/\/)/i.test(value)) return;
+          problems.push({ tag: node.tagName.toLowerCase(), value: value });
+        });
+      });
+      return problems;
+    }
+
+    function triggerDownload(blob) {
+      if (state.objectUrl) {
+        try { URL.revokeObjectURL(state.objectUrl); } catch (error) { /* noop */ }
+      }
+      state.objectUrl = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = state.objectUrl;
+      link.download = OUTPUT_NAME;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      els.btnAgain.href = state.objectUrl;
+      els.btnAgain.setAttribute('download', OUTPUT_NAME);
+      els.btnAgain.hidden = false;
+      els.againHint.hidden = false;
+    }
+
+    function showResult(result) {
+      var mode = result.mode;
+      var facts = '' +
+        '<div class="result-facts">' +
+          '<div><span>输出文件</span><strong>' + esc(OUTPUT_NAME) + '</strong></div>' +
+          '<div><span>打包模式</span><strong>' + esc(modeName(mode)) + '</strong></div>' +
+          '<div><span>实际文件大小</span><strong>' + fmtBytes(result.bytes) + '</strong></div>' +
+          '<div><span>内联素材</span><strong>' + result.embeddedCount + ' 个</strong></div>' +
+        '</div>';
+      var body = '<div class="file-name">' + esc(OUTPUT_NAME) + '</div>' + facts;
+      if (mode === 'light' && result.omittedVideos.length) {
+        body += '<div class="alert"><strong>轻量模式省略了 ' + result.omittedVideos.length + ' 个视频（' + fmtBytes(result.omittedBytes) + '）。</strong>' +
+          '相应视频字段已清空；有立绘的角色继续显示立绘，没有立绘的会走播放器自带的文字占位。' +
+          '<ul>' + result.omittedVideos.slice(0, 10).map(function (item) {
+            return '<li><code>' + esc(item.path) + '</code> · ' + fmtBytes(item.size) + '</li>';
+          }).join('') + '</ul></div>';
+      }
+      if (result.audit.length) {
+        body += '<div class="alert is-danger"><strong>成品里仍有 ' + result.audit.length + ' 个本地相对引用。</strong>' +
+          '<ul>' + result.audit.slice(0, 6).map(function (item) {
+            return '<li>&lt;' + esc(item.tag) + '&gt; ' + esc(item.value) + '</li>';
+          }).join('') + '</ul></div>';
+      }
+      body += '<p class="result-note">下载已触发。成品不包含 editor.html、打包工具或草稿节点；只用这一个 HTML 文件即可离线打开。如果浏览器没有自动下载，请点下方「再次下载」。</p>';
+      els.resultBody.innerHTML = body;
+      els.resultSection.hidden = false;
+
+      els.pickerHint.textContent = '已选择 ' + result.analysis.filesCount + ' 个文件，识别到入口 ' + result.analysis.entry.rel + '。';
+      setStatus('已生成 ' + OUTPUT_NAME + ' · ' + modeName(mode) + ' · ' + fmtBytes(result.bytes) + '。下载已触发。', 'success');
+      try { els.resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (error) { /* noop */ }
+    }
+
+    function clearResult() {
+      els.resultSection.hidden = true;
+      els.resultBody.innerHTML = '';
+      els.btnAgain.hidden = true;
+      els.againHint.hidden = true;
+      els.btnAgain.href = '#';
+    }
+
+    function setProgress(message) {
+      setStatus(message, 'busy');
+    }
+
+    async function runBuild(mode) {
+      var a = state.analysis;
+      if (!a || state.building) return;
+      mode = mode === 'light' ? 'light' : 'full';
+      var blocked = blockingMissing(a, mode);
+      if (blocked.length) {
+        setStatus('当前模式还有 ' + blocked.length + ' 个缺失文件，无法打包。请补齐文件后重新选择文件夹。', 'error');
+        return;
+      }
+      state.building = true;
+      clearResultError();
+      clearResult();
+      updateModeUI();
+      var token = state.token;
+      setProgress(mode === 'light' ? '正在生成轻量单文件（跳过视频）…' : '正在生成完整单文件（含视频）…');
+      try {
+        var manifest = JSON.parse(JSON.stringify(a.manifest));
+        var story = JSON.parse(JSON.stringify(a.story));
+        var collected = collectMediaRefs(manifest, story, a.entryDir);
+        var refsByKey = new Map();
+        collected.refs.forEach(function (ref) {
+          var key = normKey(ref.resolved);
+          if (!refsByKey.has(key)) refsByKey.set(key, []);
+          refsByKey.get(key).push(ref);
+        });
+        var keys = Array.from(refsByKey.keys());
+        var dataUrls = new Map();
+        var embeddedCount = 0;
+        var omittedVideos = [];
+        var omittedKeys = new Set();
+
+        for (var i = 0; i < keys.length; i += 1) {
+          if (token !== state.token) throw new Error('已换成新的选择，已取消本次打包。');
+          var key = keys[i];
+          var firstRef = refsByKey.get(key)[0];
+          var asset = a.assetByKey.get(key);
+          var kind = asset ? asset.kind : firstRef.kind;
+          if (mode === 'light' && kind === 'video') {
+            if (!omittedKeys.has(key)) {
+              omittedKeys.add(key);
+              omittedVideos.push({ path: firstRef.resolved, size: asset ? asset.size : 0 });
+            }
+            continue;
+          }
+          if (!asset) continue; // already blocked above
+          setProgress('正在内嵌素材 ' + (i + 1) + ' / ' + keys.length + '：' + baseName(asset.resolved));
+          await pause(0);
+          var dataUrl = await readAsDataUrl(asset.file);
+          dataUrls.set(key, dataUrl);
+          embeddedCount += 1;
+        }
+
+        if (token !== state.token) throw new Error('已换成新的选择，已取消本次打包。');
+        collected.refs.forEach(function (ref) {
+          var key = normKey(ref.resolved);
+          var asset = a.assetByKey.get(key);
+          var kind = asset ? asset.kind : ref.kind;
+          if (mode === 'light' && kind === 'video') {
+            ref.holder[ref.key] = '';
+          } else if (dataUrls.has(key)) {
+            ref.holder[ref.key] = dataUrls.get(key);
+          }
+        });
+
+        setProgress('正在内联脚本与样式…');
+        await pause(0);
+        var storyCode = 'window.RAINSEED_STORY = ' + jsonForScript(story) + ';\n';
+        var manifestCode = 'window.RAINSEED_MANIFEST = ' + jsonForScript(manifest) + ';\n';
+        var html = await composeHtml(a, mode, storyCode, manifestCode, token);
+        var audit = auditOutput(html);
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        triggerDownload(blob);
+        state.building = false;
+        updateModeUI();
+        showResult({
+          mode: mode, bytes: blob.size, embeddedCount: embeddedCount,
+          omittedVideos: omittedVideos,
+          omittedBytes: omittedVideos.reduce(function (sum, item) { return sum + item.size; }, 0),
+          audit: audit, analysis: a
+        });
+        if (audit.length) {
+          setStatus('已生成 ' + OUTPUT_NAME + '，但检测到 ' + audit.length + ' 个残留本地引用。请查看结果说明。', 'error');
+        }
+      } catch (error) {
+        state.building = false;
+        updateModeUI();
+        var message = (error && error.message) ? error.message : '打包失败，请确认选择的是完整的项目文件夹。';
+        setStatus(message, 'error');
+        showResultError(message);
+        console.error(error);
+      }
+    }
+
+    async function handleFiles(fileList) {
+      if (state.building) {
+        setStatus('正在生成本次的单文件，请稍候再选择新的文件夹。', 'busy');
+        return;
+      }
+      var entries = buildEntries(fileList);
+      if (!entries.length) return;
+      var token = ++state.token;
+      state.analysis = null;
+      clearResult();
+      clearResultError();
+      els.analysisSection.hidden = true;
+      els.pickerHint.textContent = '已选择 ' + entries.length + ' 个文件，正在识别播放器入口与素材…';
+      setStatus('正在识别项目…', 'busy');
+      try {
+        await pause(20);
+        var a = await analyzeEntries(entries, token);
+        if (token !== state.token) return;
+        state.analysis = a;
+        renderAnalysis(a);
+        var defaultMode = a.videoBytes > VIDEO_LIMIT ? 'light' : 'full';
+        els.modeFull.checked = defaultMode === 'full';
+        els.modeLight.checked = defaultMode === 'light';
+        updateModeUI();
+        els.pickerHint.textContent = '已选择 ' + a.filesCount + ' 个文件，识别到入口 ' + a.entry.rel + '。';
+        if (a.videoBytes > VIDEO_LIMIT) {
+          setStatus('视频合计 ' + fmtBytes(a.videoBytes) + '，超过 100 MB。已默认选择轻量模式（不内嵌视频）。', 'busy');
+        } else {
+          setStatus('识别完成。请检查预估大小与打包模式。', 'busy');
+        }
+        var blocking = blockingMissing(a, defaultMode);
+        if (!blocking.length && els.autoDownload.checked) {
+          await pause(220);
+          if (token === state.token && els.autoDownload.checked && !state.building) await runBuild(defaultMode);
+        } else if (blocking.length) {
+          setStatus('发现 ' + blocking.length + ' 个缺失文件，未自动打包。请补齐后重新选择文件夹。', 'error');
+        }
+      } catch (error) {
+        if (token !== state.token) return;
+        state.analysis = null;
+        els.analysisSection.hidden = true;
+        var message = (error && error.message) ? error.message : '识别失败，请确认选择了完整的项目文件夹。';
+        setStatus(message, 'error');
+        els.pickerHint.textContent = '识别失败：' + message;
+      }
+    }
+
+    function bind() {
+      els = {
+        folderInput: $('folderInput'), pickLabel: $('pickLabel'), pickerHint: $('pickerHint'),
+        status: $('status'), analysisSection: $('analysisSection'), analysisBody: $('analysisBody'),
+        modeFull: $('modeFull'), modeLight: $('modeLight'), modeFullCard: $('modeFullCard'), modeLightCard: $('modeLightCard'),
+        fullModeSize: $('fullModeSize'), lightModeSize: $('lightModeSize'),
+        btnBuild: $('btnBuild'), autoDownload: $('autoDownload'),
+        resultSection: $('resultSection'), resultBody: $('resultBody'), btnAgain: $('btnAgain'), againHint: $('againHint')
+      };
+      els.folderInput.addEventListener('change', function () {
+        handleFiles(els.folderInput.files);
+      });
+      // Allow choosing the same folder again after clearing the picker value.
+      els.pickLabel.addEventListener('click', function () { els.folderInput.value = ''; });
+      els.btnBuild.addEventListener('click', function () { runBuild(selectedMode()); });
+      els.modeFull.addEventListener('change', updateModeUI);
+      els.modeLight.addEventListener('change', updateModeUI);
+      els.btnAgain.addEventListener('click', function (event) {
+        if (!state.objectUrl) { event.preventDefault(); return; }
+        // The browser handles the download from the anchor's href + download attribute.
+      });
+      window.addEventListener('beforeunload', function () {
+        if (state.objectUrl) { try { URL.revokeObjectURL(state.objectUrl); } catch (error) { /* noop */ } }
+      });
+    }
+
+    bind();
+  })();
+  </script>
+</body>
+</html>
