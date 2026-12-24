@@ -1,0 +1,32 @@
+Rainseed Studio · 可玩包缺失素材清单
+故事：雨停以前
+生成时间：2026/12/23 19:57:39
+
+zip 已包含 index.html、story.js、manifest.js、玩家端运行文件，以及 IndexedDB 中已缓存的素材。
+下面这些映射指向的素材在导出时尚未缓存，因此不在 zip 里。
+请按列出的相对路径把它们放进解压后的文件夹（对应 replaceables/ 子目录），再重新打开 index.html：
+
+1. replaceables/audio/bgm_lullaby.wav
+   用途：BGM · bgm_lullaby · 檐下微光
+2. replaceables/audio/bgm_rain.wav
+   用途：BGM · bgm_rain · 雨落之前
+3. replaceables/audio/bgm_signal.wav
+   用途：BGM · bgm_signal · 远方频率
+4. replaceables/backgrounds/bg_rooftop.svg
+   用途：背景 · bg_rooftop · 雨夜天台
+5. replaceables/backgrounds/bg_signal_sky.svg
+   用途：背景 · bg_signal_sky · 雨后信号天空
+6. replaceables/backgrounds/bg_title.svg
+   用途：背景 · bg_title · 雨夜封面
+7. replaceables/backgrounds/bg_warm_room.svg
+   用途：背景 · bg_warm_room · 檐下暖灯
+8. replaceables/portraits/char_a/normal.png
+   用途：角色立绘 · 闻溪（char_a）
+9. replaceables/portraits/char_b/normal.png
+   用途：角色立绘 · 泊舟（char_b）
+10. replaceables/video/char_a.webm
+   用途：角色视频 · 闻溪（char_a）
+11. replaceables/video/char_b.webm
+   用途：角色视频 · 泊舟（char_b）
+
+合计：11 个文件。所有路径均相对于解压后的 index.html，不需要填写 C:\ 这类绝对路径。
